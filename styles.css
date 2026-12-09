@@ -3183,3 +3183,28 @@ body.dark-candlelit .calc-ladder-tile .lt-price {
 .bf-ic-xl { width: 32px; height: 32px; }
 .subtab-btn, .chip-btn, .filter-pill, .vibe-edit-chip, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .empty-ico, .photo-cam-ico, .tutorial-hero { display: flex; align-items: center; justify-content: center; color: var(--primary, #5e7a5a); }
+
+/* Cloud Auth Gate (Supabase Sync Mode) */
+.reseller-auth-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--bg, #F6F2EA);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.reseller-auth-gate[hidden] {
+  display: none !important;
+}
+.reseller-auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E2DDD3);
+  border-top: 4px solid var(--forest, #183129);
+  border-radius: 16px;
+  padding: 24px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+}

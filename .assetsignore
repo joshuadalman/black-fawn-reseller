@@ -1,0 +1,12 @@
+*.py
+*.sql
+*.db
+*.log
+*.md
+*backup*.json
+wrangler.jsonc
+.gitignore
+.assetsignore
+.git
+uploads
+__pycache__

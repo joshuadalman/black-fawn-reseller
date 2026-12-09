@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="app-icon.png" />
-  <link rel="stylesheet" href="styles.css?v=4.3" />
+  <link rel="stylesheet" href="styles.css?v=4.4" />
 </head>
 <body>
   <div class="app-shell">
@@ -64,6 +64,9 @@
           </button>
           <button class="candle-toggle-btn" id="sidebarDarkModeBtn" type="button" title="Toggle Cozy Candlelit Dark Mode"><i data-icon="moon"></i></button>
         </div>
+        <button class="tutorial-launch-btn" id="sidebarCloudShareBtn" type="button" style="display:none;width:100%;justify-content:center;margin-top:6px;">
+          <span>☁</span> Account &amp; Share
+        </button>
         <div class="sync-pill" id="storageStatusBadge">
           <span class="sync-dot"></span>
           <span id="storageStatusText">Connecting...</span>
@@ -84,6 +87,7 @@
           </div>
         </div>
         <div class="mobile-header-btns">
+          <button class="icon-circle-btn" id="mobileCloudShareBtn" type="button" style="display:none;" title="Account &amp; Share">☁</button>
           <button class="icon-circle-btn" id="mobileDarkModeBtn" type="button" title="Cozy Dark Mode"><i data-icon="moon"></i></button>
           <button class="icon-circle-btn" id="mobileTutorialBtn" type="button" title="Quick Tutorial">?</button>
           <button class="icon-circle-btn" id="mobileCustomizeBtn" type="button" title="Brand &amp; Alerts"><i data-icon="palette"></i></button>
@@ -1850,13 +1854,96 @@
     </div>
   </div>
 
+  <!-- CLOUD SIGN-IN / CREATE ACCOUNT GATE (Cloud Mode Only) -->
+  <div class="reseller-auth-gate no-print" id="resellerAuthGate" hidden>
+    <div class="reseller-auth-card">
+      <img src="app-icon.png" alt="Black Fawn Trading" style="width:52px;height:52px;border-radius:12px;margin-bottom:10px;" />
+      <h1 style="margin:0 0 4px;font-size:1.35rem;">Black Fawn Trading</h1>
+      <p class="muted-sm" style="margin:0 0 14px;">Sign in to live-sync inventory, sales &amp; receipts across iPhone, iPad, and Mac.</p>
+      <div style="display:flex;gap:6px;margin-bottom:14px;">
+        <button class="btn btn-primary btn-sm" id="rAuthTabIn" type="button" style="flex:1;">Sign In</button>
+        <button class="btn btn-outline btn-sm" id="rAuthTabUp" type="button" style="flex:1;">Create Account</button>
+      </div>
+      <form id="resellerAuthForm" style="display:flex;flex-direction:column;gap:10px;">
+        <label class="field" id="rAuthNameWrap" hidden>
+          <span>Your Name</span>
+          <input type="text" id="rAuthName" class="input" placeholder="e.g. Autumn or Joshua" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="rAuthEmail" class="input" required placeholder="you@example.com" autocomplete="email" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="rAuthPassword" class="input" required minlength="6" placeholder="Min 6 characters" autocomplete="current-password" />
+        </label>
+        <div id="rAuthErr" style="display:none;color:#b42318;background:rgba(180,35,24,0.1);padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;"></div>
+        <div id="rAuthInfo" style="display:none;color:#177854;background:rgba(23,120,84,0.1);padding:8px 10px;border-radius:8px;font-size:0.82rem;font-weight:700;"></div>
+        <button class="btn btn-primary" id="rAuthSubmitBtn" type="submit" style="width:100%;">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CLOUD ACCOUNT, SHARE & MAC IMPORT MODAL -->
+  <div class="modal-backdrop no-print" id="resellerShareBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" style="max-width:520px;">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-kicker">LIVE CLOUD SYNC · IPHONE, IPAD &amp; MAC</div>
+          <h2>Shop Account &amp; Sharing</h2>
+        </div>
+        <button class="icon-close" id="closeResellerShareBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem;" id="rShareUserLabel">Signed in</div>
+            <div class="muted-sm" id="rShareRoleLabel">Cloud Synced</div>
+          </div>
+          <button class="btn btn-outline btn-sm" id="rCloudSignOutBtn" type="button">Sign Out</button>
+        </div>
+
+        <div id="rShareOwnerBox" style="display:none;flex-direction:column;gap:12px;">
+          <div>
+            <div class="muted-sm" style="font-weight:800;text-transform:uppercase;margin-bottom:6px;">Shop Members</div>
+            <div id="rShareMembersList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <form id="rShareInviteForm" style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+            <strong style="font-size:0.86rem;">Share Shop with Partner (Syncs iPhone &amp; iPad)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="email" id="rShareInviteEmail" class="input" required placeholder="wife@example.com" style="flex:1;min-width:180px;" />
+              <button class="btn btn-primary btn-sm" type="submit">Add Invite</button>
+            </div>
+            <span class="muted-sm">Once invited, she opens this link on iPhone/iPad and taps <strong>Create Account</strong> with that email.</span>
+          </form>
+
+          <div id="rShareInvitesWrap" hidden>
+            <div class="muted-sm" style="font-weight:800;text-transform:uppercase;margin-bottom:6px;">Pending Invites</div>
+            <div id="rShareInvitesList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+            <div>
+              <strong style="font-size:0.85rem;">Import Mac Inventory Backup</strong>
+              <div class="muted-sm">Upload <code>blackfawn_backup_for_iphone.json</code> once — syncs all 305 items everywhere!</div>
+            </div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">Import JSON<input type="file" id="rCloudImportFile" accept=".json" hidden /></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Sale Celebration Confetti Layer -->
   <div class="confetti-layer no-print" id="confettiLayer" aria-hidden="true"></div>
 
   <!-- Toast Notification -->
   <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="bf-icons.js?v=3.6"></script>
-  <script src="app.js?v=6.3"></script>
+  <script src="cloud_api.js?v=1.0"></script>
+  <script src="app.js?v=6.4"></script>
 </body>
 </html>

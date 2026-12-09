@@ -2368,6 +2368,9 @@
   }
 
   async function apiRequest(url, options = {}) {
+    if (window.BF_RESELLER_CLOUD && window.BF_RESELLER_CLOUD.isCloudMode()) {
+      return window.BF_RESELLER_CLOUD.cloudApi(url, options);
+    }
     const res = await fetch(url, {
       headers: { "Content-Type": "application/json", ...(options.headers || {}) },
       ...options,
@@ -2384,6 +2387,31 @@
   }
 
   async function initStorage() {
+    if (window.BF_RESELLER_CLOUD && window.BF_RESELLER_CLOUD.isCloudMode()) {
+      const mem = await window.BF_RESELLER_CLOUD.initSession();
+      if (!mem) {
+        $("resellerAuthGate").hidden = false;
+        return false;
+      }
+      useBackend = true;
+      const remote = await apiRequest("/api/state");
+      state = {
+        items: remote.items || [],
+        supplies: remote.supplies || [],
+        utilities: remote.utilities || [],
+        mileage: remote.mileage || [],
+        receipts: remote.receipts || [],
+        settings: mergeSettings(remote.settings),
+      };
+      updateSyncBadge(true);
+      if ($("storageStatusText")) $("storageStatusText").textContent = "Cloud Synced";
+      if ($("mobileSyncLabel")) $("mobileSyncLabel").textContent = "Live Cloud Sync";
+      if ($("sidebarCloudShareBtn")) $("sidebarCloudShareBtn").style.display = "inline-flex";
+      if ($("mobileCloudShareBtn")) $("mobileCloudShareBtn").style.display = "inline-flex";
+      window.BF_RESELLER_CLOUD.startRealtime(() => refreshFromServer());
+      return true;
+    }
+
     const h = window.location.hostname;
     const isLocalHost =
       window.location.protocol !== "file:" &&
@@ -2403,7 +2431,7 @@
             settings: mergeSettings(remote.settings),
           };
           updateSyncBadge(true);
-          return;
+          return true;
         }
       } catch (_) {}
     }
@@ -2413,6 +2441,7 @@
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+    return true;
   }
 
   function updateSyncBadge(online) {
@@ -5471,11 +5500,144 @@
     });
   }
 
+  // ---------- Cloud Auth & Shop Sharing Wiring ----------
+
+  function bindResellerCloudUI() {
+    if (!window.BF_RESELLER_CLOUD || !window.BF_RESELLER_CLOUD.isCloudMode()) return;
+    let authMode = "in";
+    const setMode = (m) => {
+      authMode = m;
+      $("rAuthTabIn").className = m === "in" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      $("rAuthTabUp").className = m === "up" ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
+      $("rAuthNameWrap").hidden = m !== "up";
+      $("rAuthSubmitBtn").textContent = m === "up" ? "Create Account" : "Sign In";
+      $("rAuthErr").style.display = "none";
+      $("rAuthInfo").style.display = "none";
+    };
+    $("rAuthTabIn")?.addEventListener("click", () => setMode("in"));
+    $("rAuthTabUp")?.addEventListener("click", () => setMode("up"));
+
+    $("resellerAuthForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = $("rAuthErr");
+      const infoEl = $("rAuthInfo");
+      errEl.style.display = "none";
+      infoEl.style.display = "none";
+      const btn = $("rAuthSubmitBtn");
+      btn.disabled = true;
+      try {
+        const email = $("rAuthEmail").value.trim();
+        const pw = $("rAuthPassword").value;
+        const name = $("rAuthName").value.trim();
+        const res = authMode === "up"
+          ? await window.BF_RESELLER_CLOUD.signUp(email, pw, name)
+          : await window.BF_RESELLER_CLOUD.signIn(email, pw);
+        if (res && res.needsEmailConfirm) {
+          infoEl.textContent = "Account created! Check your email to confirm, then click Sign In.";
+          infoEl.style.display = "block";
+          setMode("in");
+        } else {
+          $("resellerAuthGate").hidden = true;
+          await initStorage();
+          syncDefaultUtilPct();
+          updateMileagePreview();
+          renderAll();
+        }
+      } catch (err) {
+        errEl.textContent = err.message || "Sign in failed.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function renderShareModal() {
+      const mem = window.BF_RESELLER_CLOUD.getMembership();
+      if (!mem) return;
+      $("rShareUserLabel").textContent = `${mem.display_name || mem.email} (${mem.email})`;
+      $("rShareRoleLabel").textContent = mem.role === "owner" ? "Shop Owner · Live Cloud Sync" : "Shared Member · Live Cloud Sync";
+      const isOwner = mem.role === "owner";
+      $("rShareOwnerBox").style.display = isOwner ? "flex" : "none";
+      if (!isOwner) return;
+      const { members, invites } = await window.BF_RESELLER_CLOUD.listSharing();
+      $("rShareMembersList").innerHTML = members.map((m) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);">
+          <div><strong>${escapeHtml(m.display_name || m.email)}</strong> <span class="muted-sm">(${escapeHtml(m.email)})</span></div>
+          ${m.role === "owner" ? `<span class="badge">Owner</span>` : `<button class="btn btn-outline btn-sm" type="button" onclick="window._removeResellerMember('${escapeHtml(m.id)}')">Remove</button>`}
+        </div>`).join("");
+      $("rShareInvitesWrap").hidden = !invites.length;
+      $("rShareInvitesList").innerHTML = invites.map((inv) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);">
+          <div><strong>${escapeHtml(inv.invited_email)}</strong> <span class="muted-sm">· Pending signup</span></div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="window._revokeResellerInvite('${escapeHtml(inv.id)}')">Cancel</button>
+        </div>`).join("");
+    }
+
+    window._removeResellerMember = async (id) => {
+      if (!confirm("Remove this member from your shop?")) return;
+      await window.BF_RESELLER_CLOUD.removeMember(id);
+      showToast("Member removed.");
+      renderShareModal();
+    };
+    window._revokeResellerInvite = async (id) => {
+      await window.BF_RESELLER_CLOUD.revokeInvite(id);
+      showToast("Invite cancelled.");
+      renderShareModal();
+    };
+
+    const openShare = async () => {
+      $("resellerShareBackdrop").hidden = false;
+      await renderShareModal();
+    };
+    $("sidebarCloudShareBtn")?.addEventListener("click", openShare);
+    $("mobileCloudShareBtn")?.addEventListener("click", openShare);
+    $("closeResellerShareBtn")?.addEventListener("click", () => { $("resellerShareBackdrop").hidden = true; });
+    $("resellerShareBackdrop")?.addEventListener("click", (e) => {
+      if (e.target === $("resellerShareBackdrop")) $("resellerShareBackdrop").hidden = true;
+    });
+
+    $("rCloudSignOutBtn")?.addEventListener("click", async () => {
+      await window.BF_RESELLER_CLOUD.signOut();
+      $("resellerShareBackdrop").hidden = true;
+      $("resellerAuthGate").hidden = false;
+    });
+
+    $("rShareInviteForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await window.BF_RESELLER_CLOUD.inviteMember($("rShareInviteEmail").value);
+        $("rShareInviteEmail").value = "";
+        showToast("Invite added! Have her open this link and tap Create Account.");
+        await renderShareModal();
+      } catch (err) {
+        showToast(err.message || "Invite failed.");
+      }
+    });
+
+    $("rCloudImportFile")?.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        showToast("Importing inventory to Cloud...");
+        const data = JSON.parse(await f.text());
+        await apiRequest("/api/import", { method: "POST", body: JSON.stringify(data) });
+        await refreshFromServer();
+        $("resellerShareBackdrop").hidden = true;
+        showToast(`Imported ${(data.items || []).length} items to Cloud!`);
+      } catch (err) {
+        showToast("Import failed: " + (err.message || "Invalid JSON"));
+      }
+      e.target.value = "";
+    });
+  }
+
   // ---------- Boot ----------
 
   async function boot() {
     bindEvents();
-    await initStorage();
+    bindResellerCloudUI();
+    const ready = await initStorage();
+    if (!ready) return;
     syncDefaultUtilPct();
     updateMileagePreview();
     renderAll();
