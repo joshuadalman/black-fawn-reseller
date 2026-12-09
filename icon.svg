@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#183129"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#D7B27C" stroke-opacity="0.35" stroke-width="6"/>
+  <g fill="none" stroke="#F4E7CE" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M188 124 C178 164 198 192 222 212"/>
+    <path d="M150 156 C162 182 186 196 208 202"/>
+    <path d="M324 124 C334 164 314 192 290 212"/>
+    <path d="M362 156 C350 182 326 196 304 202"/>
+  </g>
+  <path d="M256 204 L318 264 L292 366 L256 392 L220 366 L194 264 Z" fill="#D7B27C"/>
+  <path d="M256 226 L296 266 L278 348 L256 364 L234 348 L216 266 Z" fill="#183129"/>
+  <circle cx="256" cy="296" r="18" fill="#F4E7CE"/>
+  <text x="256" y="446" text-anchor="middle" font-family="Georgia, serif" font-size="40" font-weight="bold" letter-spacing="6" fill="#F4E7CE">BF</text>
+</svg>

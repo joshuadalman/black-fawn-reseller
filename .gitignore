@@ -1,0 +1,15 @@
+# Never publish private accounting databases, uploaded receipts/photos, logs, or backend scripts!
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.log
+*.bak
+*backup*.json
+uploads/
+__pycache__/
+.DS_Store
+server.py
+blackfawn_dashboard.py
+TESTING_CHECKLIST.md
+thrifting_app_plan.md

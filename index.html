@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#183129" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Black Fawn" />
+  <title>Black Fawn — Reseller Profit &amp; Tax Dashboard</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
+  <link rel="stylesheet" href="styles.css?v=4.3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop / iPad Sidebar -->
+    <aside class="sidebar no-print" aria-label="Primary Navigation">
+      <div class="brand-lockup">
+        <img src="icon.svg" alt="Business logo" class="brand-icon" id="sidebarLogoImg" />
+        <div class="brand-text">
+          <div class="brand-title" id="sidebarBusinessName">Black Fawn</div>
+          <div class="brand-sub">Reseller Accounting</div>
+        </div>
+      </div>
+
+      <button class="btn btn-accent sidebar-cta" id="sidebarAddItemBtn" type="button">
+        <span class="btn-plus">+</span> Add Item w/ Photo
+      </button>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview" type="button">
+          <span class="nav-ico" aria-hidden="true">◈</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="inventory" type="button">
+          <span class="nav-ico" aria-hidden="true">◫</span>
+          <span>Inventory</span>
+          <span class="nav-badge" id="navInventoryCount">0</span>
+        </button>
+        <button class="nav-item" data-view="writeoffs" type="button">
+          <span class="nav-ico" aria-hidden="true">✦</span>
+          <span>Write-Offs</span>
+        </button>
+        <button class="nav-item" data-view="mileage" type="button">
+          <span class="nav-ico" aria-hidden="true">➜</span>
+          <span>Gas Mileage</span>
+        </button>
+        <button class="nav-item" data-view="taxes" type="button">
+          <span class="nav-ico" aria-hidden="true">§</span>
+          <span>Taxes &amp; Export</span>
+        </button>
+        <button class="nav-item" data-view="customize" type="button">
+          <span class="nav-ico" aria-hidden="true">◉</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-btns">
+          <button class="tutorial-launch-btn" id="sidebarTutorialBtn" type="button">
+            <span>?</span> Quick Tutorial
+          </button>
+          <button class="candle-toggle-btn" id="sidebarDarkModeBtn" type="button" title="Toggle Cozy Candlelit Dark Mode"><i data-icon="moon"></i></button>
+        </div>
+        <div class="sync-pill" id="storageStatusBadge">
+          <span class="sync-dot"></span>
+          <span id="storageStatusText">Connecting...</span>
+        </div>
+        <div class="tax-year-chip" id="sidebarTaxYear">Tax Year 2026</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Mobile / Tablet Top Header -->
+      <header class="mobile-header no-print">
+        <div class="mobile-brand">
+          <img src="icon.svg" alt="" class="brand-icon-sm" id="mobileLogoImg" />
+          <div>
+            <div class="mobile-title" id="mobileBusinessName">Black Fawn Trading</div>
+            <div class="mobile-sub" id="mobileSyncLabel">Syncing...</div>
+          </div>
+        </div>
+        <div class="mobile-header-btns">
+          <button class="icon-circle-btn" id="mobileDarkModeBtn" type="button" title="Cozy Dark Mode"><i data-icon="moon"></i></button>
+          <button class="icon-circle-btn" id="mobileTutorialBtn" type="button" title="Quick Tutorial">?</button>
+          <button class="icon-circle-btn" id="mobileCustomizeBtn" type="button" title="Brand &amp; Alerts"><i data-icon="palette"></i></button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <!-- Unified Boutique Hero: Greeting + Editorial Shop Story (Hick's & Miller's Law) -->
+        <section class="vibe-hero no-print" id="vibeHeroBanner">
+          <div class="vibe-hero-overlay">
+            <div class="vibe-hero-top">
+              <div>
+                <div class="vibe-kicker" id="shopStoryKicker">YOUR SHOP BRIEFING</div>
+                <div class="vibe-greeting" id="vibeGreetingText">Welcome back, Autumn</div>
+                <p class="vibe-mantra" id="vibeMantraText">Every thrift find is a little treasure — keep shining!</p>
+              </div>
+              <div class="vibe-hero-btns">
+                <button class="vibe-edit-chip" id="openWrappedBtn" type="button"><i data-icon="sparkles"></i> Shop Recap</button>
+                <button class="vibe-edit-chip" data-goto="customize" type="button"><i data-icon="palette"></i> Customize</button>
+              </div>
+            </div>
+            <p class="vibe-story-line" id="shopStoryText">Loading your shop story...</p>
+          </div>
+        </section>
+
+        <!-- Single Clean Primary Action Dock (Zero Duplicate Buttons!) -->
+        <div class="primary-dock no-print">
+          <button class="btn btn-primary" id="overviewAddItemBtn" type="button"><i data-icon="camera"></i> Add an Item</button>
+          <button class="btn btn-outline" id="overviewPriceCalcBtn" type="button"><i data-icon="calculator"></i> Price &amp; Profit Calculator</button>
+          <button class="btn btn-outline" id="overviewSplitLotBtn" type="button"><i data-icon="receipt"></i> Split One Receipt</button>
+          <button class="btn btn-outline" id="overviewSnapReceiptBtn" type="button"><i data-icon="camera"></i> Snap Receipt</button>
+          <button class="btn btn-ghost" id="demoDataBtn" type="button"><i data-icon="sparkles"></i> Load Sample Items</button>
+        </div>
+
+        <!-- Overview Timeframe Filter Bar (Month / Quarter / Current / YTD / All Time) -->
+        <div class="overview-period-bar no-print" id="overviewPeriodBar">
+          <div class="overview-period-pills" id="overviewPeriodPills">
+            <button type="button" class="period-pill-btn" data-ov-period="cur_month">This Month</button>
+            <button type="button" class="period-pill-btn" data-ov-period="cur_quarter">This Quarter</button>
+            <button type="button" class="period-pill-btn active" data-ov-period="cur_year">This Year</button>
+            <button type="button" class="period-pill-btn" data-ov-period="all">All Time</button>
+          </div>
+          <div class="overview-period-right">
+            <select id="overviewPeriodSelect" class="input" style="width:205px;padding:6px 10px;font-size:0.84rem;" aria-label="Jump to specific month or quarter"></select>
+            <span class="pill pill-forest" id="overviewPeriodBadge">2026 YTD</span>
+          </div>
+        </div>
+
+        <!-- 4 Hero KPI Cards (Exact All-In Break-Even Math: 1 - 2 = 3!) -->
+        <div class="kpi-grid">
+          <article class="kpi-card kpi-sales">
+            <div class="kpi-label">1. Total Sales</div>
+            <div class="kpi-value num" id="kpiGrossSales">$0.00</div>
+            <div class="kpi-meta" id="kpiGrossSalesMeta">0 sold · $0.00 listed on shelves</div>
+          </article>
+
+          <article class="kpi-card kpi-spend">
+            <div class="kpi-label">2. Total Spent (All-In)</div>
+            <div class="kpi-value num" id="kpiMoneySpent">$0.00</div>
+            <div class="kpi-meta" id="kpiMoneySpentMeta">All Stock $0.00 · Supplies $0.00 · Fees $0.00</div>
+          </article>
+
+          <article class="kpi-card kpi-profit">
+            <div class="kpi-label" id="kpiNetProfitLabel">3. Take-Home Cash</div>
+            <div class="kpi-value num" id="kpiNetProfit">$0.00</div>
+            <div class="kpi-meta" id="kpiNetProfitMeta">Total Sales minus everything spent so far</div>
+          </article>
+
+          <article class="kpi-card kpi-tax">
+            <div class="kpi-label">4. Est. Tax to Set Aside</div>
+            <div class="kpi-value num" id="kpiTaxJar">$0.00</div>
+            <div class="kpi-meta" id="kpiTaxJarMeta">Based on $0.00 IRS taxable profit</div>
+          </article>
+        </div>
+
+        <!-- Simple Monthly Chart (1 Clean View at a Time: Sales vs Spent OR Break-Even Line) -->
+        <section class="card trend-chart-card no-print" id="monthlyTrendCard">
+          <div class="card-head" style="margin-bottom:6px;">
+            <div>
+              <h2 style="margin:0;">Monthly Ups &amp; Downs</h2>
+              <p class="muted-sm" id="trendChartSub" style="margin:4px 0 0;"></p>
+            </div>
+            <div class="overview-period-pills" id="trendModePills">
+              <button type="button" class="period-pill-btn active" data-trend-mode="bars">Sales vs. Spent</button>
+              <button type="button" class="period-pill-btn" data-trend-mode="breakeven">Break-Even Line</button>
+            </div>
+          </div>
+          <div class="trend-svg-wrap" id="monthlyTrendChart"></div>
+          <div class="trend-month-strip" id="monthlyTrendChips"></div>
+        </section>
+
+        <!-- Cozy Visual Goal & Daily Check-In Strip (Optional Companion!) -->
+        <div class="boutique-trio-grid no-print" id="cozyStripGrid">
+          <section class="card living-card" id="goalCompanionCard">
+            <div class="living-head">
+              <div>
+                <div class="sheet-kicker" id="bloomMonthKicker">MONTHLY SALES GOAL</div>
+                <h2 style="margin:2px 0 0;" id="bloomStageTitle">Planted Seed</h2>
+              </div>
+              <span class="pill pill-profit num" id="livingGoalPct">0%</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <select id="bloomMonthSelect" class="input" style="flex:1;min-width:155px;padding:6px 10px;font-size:0.85rem;" aria-label="Select goal month"></select>
+              <button class="btn btn-outline btn-sm" id="editMonthlyGoalBtn" type="button">Edit Goal</button>
+            </div>
+            <div class="living-art-wrap" id="goalBloomArt"></div>
+            <div id="bloomNextUnlock" style="text-align:center;font-size:0.82rem;font-weight:700;color:var(--forest);background:var(--surface-warm,#F5EFE6);border:1px solid var(--border);border-radius:10px;padding:6px 10px;"></div>
+            <p class="living-caption" id="goalBloomCaption">Every sale this month builds the next piece toward your goal.</p>
+            <p class="muted-sm" id="bloomRecentMonths" style="text-align:center;margin:0;"></p>
+          </section>
+
+          <section class="card care-card" id="shopCareCard">
+            <div class="living-head">
+              <div>
+                <div class="sheet-kicker">SHOP CARE</div>
+                <h2 style="margin:2px 0 0;">Daily Check-In</h2>
+              </div>
+              <span class="pill pill-forest" id="careProgressPill">0 / 4</span>
+            </div>
+            <div class="care-list" id="shopCareList"></div>
+            <form id="addCareTaskForm" style="display:flex;gap:8px;margin-top:auto;padding-top:6px;">
+              <input type="text" id="newCareTaskInput" class="input" placeholder="Add your own task (e.g. Drop off USPS)..." style="flex:1;padding:7px 10px;font-size:0.84rem;" />
+              <button class="btn btn-outline btn-sm" type="submit">+ Add</button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Optional Smart Payout & Reinvestment Splitter -->
+        <section class="card payout-splitter-card no-print" id="payoutSplitterCard">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <div class="sheet-kicker">OPTIONAL MONEY SPLITTER</div>
+              <h2 style="margin:2px 0 0;">Where Should My Profit Go?</h2>
+              <p class="muted-sm" style="margin:2px 0 0;">Know exactly how much to reinvest in inventory &amp; shipping, set aside for taxes, pay helpers, and safely pay yourself.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="splitPeriodSelect" class="input" style="width:175px;padding:5px 9px;font-size:0.82rem;" aria-label="Select timeframe for Money Splitter"></select>
+              <span class="pill pill-forest num" id="splitTotalPctPill">100%</span>
+              <button class="btn btn-outline btn-sm" id="btnTogglePayoutSplitter" type="button">Hide</button>
+            </div>
+          </div>
+
+          <div id="payoutSplitterBody">
+            <div class="split-controls-row">
+              <div class="split-preset-group">
+                <button class="btn btn-outline btn-sm" type="button" data-split-preset="solo">Solo (45/30/25/0)</button>
+                <button class="btn btn-outline btn-sm" type="button" data-split-preset="grow">Growth (30/45/25/0)</button>
+                <button class="btn btn-outline btn-sm" type="button" data-split-preset="team">With Helpers (35/25/25/15)</button>
+              </div>
+              <div class="split-amount-wrap">
+                <label for="splitCustomAmount" class="muted-sm">Split specific deposit (leave blank for Take-Home Cash):</label>
+                <input type="number" step="0.01" min="0" id="splitCustomAmount" placeholder="Auto: Take-Home Cash" />
+              </div>
+            </div>
+            <p class="muted-sm" style="margin:0 0 10px;">
+              <em>Modeled on the Profit First method:</em> <strong>25%</strong> safely cushions self-employment + income taxes, <strong>30%</strong> restocks inventory &amp; shipping supplies, and <strong>45%</strong> is safe take-home pay. Customize any % below!
+            </p>
+
+            <div class="split-bar-track" id="splitStackedBar" aria-hidden="true"></div>
+
+            <div class="split-buckets-grid">
+              <div class="split-bucket bucket-owner">
+                <div class="split-bucket-head">
+                  <span><i data-icon="dollar"></i> Pay Yourself</span>
+                  <div class="split-pct-input-wrap"><input type="number" min="0" max="100" id="splitOwnerPct" value="45" />%</div>
+                </div>
+                <div class="split-bucket-val num" id="splitOwnerAmt">$0.00</div>
+                <div class="muted-sm">Safe personal owner draw</div>
+              </div>
+
+              <div class="split-bucket bucket-reinvest">
+                <div class="split-bucket-head">
+                  <span><i data-icon="box"></i> Back Into Business</span>
+                  <div class="split-pct-input-wrap"><input type="number" min="0" max="100" id="splitReinvestPct" value="30" />%</div>
+                </div>
+                <div class="split-bucket-val num" id="splitReinvestAmt">$0.00</div>
+                <div class="muted-sm">New thrift inventory, boxes &amp; shipping</div>
+              </div>
+
+              <div class="split-bucket bucket-tax">
+                <div class="split-bucket-head">
+                  <span><i data-icon="landmark"></i> Tax Jar</span>
+                  <div class="split-pct-input-wrap"><input type="number" min="0" max="100" id="splitTaxPct" value="25" />%</div>
+                </div>
+                <div class="split-bucket-val num" id="splitTaxAmt">$0.00</div>
+                <div class="muted-sm">IRS federal, state &amp; SE tax</div>
+              </div>
+
+              <div class="split-bucket bucket-team">
+                <div class="split-bucket-head">
+                  <span><i data-icon="users"></i> Team / Helpers</span>
+                  <div class="split-pct-input-wrap"><input type="number" min="0" max="100" id="splitTeamPct" value="0" />%</div>
+                </div>
+                <div class="split-bucket-val num" id="splitTeamAmt">$0.00</div>
+                <div class="muted-sm">Assistants, listers or staff</div>
+              </div>
+            </div>
+
+            <div class="split-footer-row">
+              <span class="muted-sm" id="splitBaseSummary">Splitting your live Net Profit ($0.00).</span>
+              <button class="btn btn-outline btn-sm" id="btnAutoBalanceSplit" type="button" style="display:none;">Auto-Balance to 100%</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Breakdown & Platform Grid -->
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 style="margin:0;">Money In vs. Money Out</h2>
+                <span class="muted-sm" id="flowPeriodNote">Showing 2026 Full Year</span>
+              </div>
+              <span class="pill pill-neutral" id="overviewMarginBadge">0% Net Margin</span>
+            </div>
+            <div id="moneyFlowBars" class="flow-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Sales by Platform</h2>
+              <span class="muted-sm">After 2026 exact fees</span>
+            </div>
+            <div id="platformBreakdown" class="platform-list"></div>
+          </section>
+        </div>
+
+        <!-- Recent Items & Write-Off Highlights -->
+        <div class="two-col-grid">
+          <section class="card">
+            <div class="card-head">
+              <h2>Recent Inventory &amp; Sales</h2>
+              <button class="link-btn" data-goto="inventory" type="button">View all →</button>
+            </div>
+            <div id="recentItemsList" class="mini-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Tax Write-Off Highlights</h2>
+              <button class="link-btn" data-goto="taxes" type="button">Open Tax Center →</button>
+            </div>
+            <div id="writeoffHighlights" class="highlight-grid"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INVENTORY -->
+      <section class="view" id="view-inventory">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Inventory &amp; Sales</h1>
+            <p class="page-subtitle">Snap item photos, split multi-item store receipts, and see what you really make after fees.</p>
+          </div>
+          <div class="head-actions">
+            <span class="pill pill-forest" id="inventoryStrPill">Sold: 0% of items</span>
+            <button class="btn btn-outline" id="inventoryPriceCalcBtn" type="button"><i data-icon="calculator"></i> Price Calculator</button>
+            <button class="btn btn-outline" id="inventorySplitLotBtn" type="button"><i data-icon="receipt"></i> Split One Receipt</button>
+            <button class="btn btn-primary" id="inventoryAddBtn" type="button">+ Add Item</button>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <div class="filter-pills" id="statusFilterPills" role="tablist">
+            <button class="filter-pill active" data-status="all" type="button">All</button>
+            <button class="filter-pill" data-status="in_stock" type="button">In Stock</button>
+            <button class="filter-pill" data-status="listed" type="button">Listed</button>
+            <button class="filter-pill" data-status="sold" type="button">Sold</button>
+            <button class="filter-pill" data-status="returned" type="button">Returned</button>
+            <button class="filter-pill" data-status="personal_use" type="button">Kept / Donated</button>
+          </div>
+          <div class="toolbar-inputs">
+            <input type="search" id="inventorySearch" class="input" placeholder="Search items, where stored, store trip..." />
+            <select id="inventoryPlatformFilter" class="input">
+              <option value="all">All Platforms</option>
+              <option value="ebay">eBay (13.6% + $0.40)</option>
+              <option value="whatnot">Whatnot Live (8% + 2.9% + $0.30)</option>
+              <option value="poshmark">Poshmark ($2.95 / 20%)</option>
+              <option value="etsy">Etsy (9.5% + $0.45)</option>
+              <option value="depop">Depop (3.3% + $0.45)</option>
+              <option value="mercari">Mercari (10%)</option>
+              <option value="facebook">Facebook (10%, $0.80 min)</option>
+              <option value="vinted">Vinted (0%)</option>
+              <option value="local">Local / Cash (0%)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="inventoryGrid" class="inventory-grid"></div>
+      </section>
+
+      <!-- VIEW 3: WRITE-OFFS (SUPPLIES + UTILITIES/HOME OFFICE + RECEIPT VAULT) -->
+      <section class="view" id="view-writeoffs">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Receipts &amp; Tax Write-Offs</h1>
+            <p class="page-subtitle">Save Goodwill &amp; USPS receipts before they fade, track supplies, and calculate your home office &amp; utility write-offs.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card">
+            <div class="kpi-label">Supplies, Postage &amp; Travel</div>
+            <div class="kpi-value num" id="woSuppliesTotal">$0.00</div>
+            <div class="kpi-meta" id="woSuppliesMeta">Boxes, postage, travel &amp; meals</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Home Office &amp; Electric Write-Off</div>
+            <div class="kpi-value num" id="woHomeOfficeTotal">$0.00</div>
+            <div class="kpi-meta" id="woHomeOfficeMeta">Picks biggest legal write-off</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Internet &amp; Phone Write-Off</div>
+            <div class="kpi-value num" id="woInternetTotal">$0.00</div>
+            <div class="kpi-meta" id="woInternetMeta">Your business share of monthly bills</div>
+          </article>
+        </div>
+
+        <!-- 3 Focused Write-Off Sub-Tabs (Miller's & Fitts's Law) -->
+        <div class="subtab-bar" id="writeoffSubTabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-wo-tab="shoebox"><i data-icon="receipt"></i> Receipt Folder (Goodwill / USPS)</button>
+          <button type="button" class="subtab-btn" data-wo-tab="supplies"><i data-icon="box"></i> Supplies, Postage &amp; Meals</button>
+          <button type="button" class="subtab-btn" data-wo-tab="homeoffice"><i data-icon="home"></i> Home Office &amp; Bills</button>
+        </div>
+
+        <!-- Smart Home Office & Utility Calculator -->
+        <section class="card wo-panel" data-wo-panel="homeoffice" hidden>
+          <div class="card-head">
+            <div>
+              <h2>Step 1: Storage / Work Room Write-Off (Schedule C Line 30)</h2>
+              <p class="muted-sm">Measure just your dedicated storage bedroom or work room (Length × Width). Taking photos in the kitchen or outside does not hurt this—just enter the dedicated room’s sq ft.</p>
+            </div>
+            <span class="pill pill-forest" id="homeOfficePctBadge">0.0% Business Home Use</span>
+          </div>
+
+          <div class="form-grid-3">
+            <label class="field">
+              <span>Storage / Work Room (Sq Ft)</span>
+              <input type="number" id="setOfficeSqft" class="input" min="0" step="1" placeholder="e.g. 120 (10×12)" />
+            </label>
+            <label class="field">
+              <span>Total Home Size (Sq Ft)</span>
+              <input type="number" id="setHomeSqft" class="input" min="1" step="1" />
+            </label>
+            <label class="field">
+              <span>Home Office Rule</span>
+              <select id="setHomeOfficeMethod" class="input">
+                <option value="auto">Automatic (Pick Bigger Write-Off)</option>
+                <option value="simplified">Simple IRS Rule ($5 / sq ft — Easiest)</option>
+                <option value="actual">Actual Bills × Room % (Form 8829)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="compare-grid" id="homeOfficeCompare"></div>
+
+          <div class="divider"></div>
+
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <h2 style="margin:0; font-size:1.05rem;">Step 2 (Optional): Log Phone &amp; Internet Bills (Stacks ON TOP!)</h2>
+              <p class="muted-sm" style="margin:2px 0 0;">Phone &amp; internet are deducted separately from your room. Tap your work pace below to auto-fill <strong>Business %</strong>—only log Electric bills if you want to test Form 8829 above.</p>
+            </div>
+          </div>
+
+          <div class="chip-row" id="billPctPresets" style="margin-bottom:6px;">
+            <button type="button" class="chip-btn" data-pct-preset="20">Light / Evenings (20%)</button>
+            <button type="button" class="chip-btn" data-pct-preset="30">Active Part-Time (30%)</button>
+            <button type="button" class="chip-btn" data-pct-preset="60">Full-Time Shop (60%)</button>
+          </div>
+          <p class="muted-sm" style="margin:0 0 12px;">
+            <em>Starting guides only (not fixed IRS rules).</em> For an exact, audit-proof Phone %, check <strong>iPhone Screen Time</strong> (reselling apps ÷ total screen time) and apply it only to your own phone line.
+          </p>
+
+          <form id="utilityForm" class="inline-form">
+            <label class="field">
+              <span>Month</span>
+              <input type="month" id="utilMonth" class="input" required />
+            </label>
+            <label class="field">
+              <span>Bill Type</span>
+              <select id="utilType" class="input">
+                <option value="phone">Cell Phone Bill (Stacks w/ $5/sq ft)</option>
+                <option value="internet">Home Internet Bill (Stacks w/ $5/sq ft)</option>
+                <option value="electric">Electric Bill (Optional — Form 8829 Only)</option>
+                <option value="other_utility">Other Home Utility (Optional — Form 8829)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Provider</span>
+              <input type="text" id="utilProvider" class="input" placeholder="OG&amp;E, Cox, AT&amp;T..." />
+            </label>
+            <label class="field">
+              <span>Full Bill ($)</span>
+              <input type="number" id="utilTotalBill" class="input" step="0.01" min="0" placeholder="145.00" required />
+            </label>
+            <label class="field">
+              <span>Business %</span>
+              <input type="number" id="utilBusinessPct" class="input" step="0.1" min="0" max="100" required />
+            </label>
+            <label class="field">
+              <span>Bill Photo (Optional)</span>
+              <label class="btn btn-outline btn-sm file-btn" id="utilReceiptLabel">
+                <i data-icon="receipt"></i> Attach Bill
+                <input type="file" id="utilReceiptInput" accept="image/*" hidden />
+              </label>
+            </label>
+            <div class="field field-btn">
+              <span>&nbsp;</span>
+              <button class="btn btn-primary" type="submit">+ Add Bill</button>
+            </div>
+          </form>
+          <div class="live-calc-strip" id="utilPreviewStrip">Enter a bill amount to preview your legal IRS write-off.</div>
+
+          <div id="utilitiesList" class="ledger-list"></div>
+        </section>
+
+        <!-- Parking-Lot Quick-Snap Receipt Shoebox (Goodwill, USPS & All Receipts Organized!) -->
+        <section class="card shoebox-card wo-panel" data-wo-panel="shoebox">
+          <div class="card-head">
+            <div>
+              <h2><i data-icon="receipt" data-icon-class="bf-ic-md"></i> Goodwill &amp; USPS Receipt Folder</h2>
+              <p class="muted-sm">Snap a photo of store or post office receipts right from your phone before the paper ink fades.</p>
+            </div>
+            <span class="pill pill-forest" id="shoeboxCountBadge">0 Saved</span>
+          </div>
+
+          <div class="chip-row" id="shoeboxPresets">
+            <button type="button" class="chip-btn" data-rcpt-store="Goodwill" data-rcpt-type="goodwill"><i data-icon="tag"></i> Goodwill</button>
+            <button type="button" class="chip-btn" data-rcpt-store="USPS Post Office" data-rcpt-type="usps"><i data-icon="mail"></i> USPS Post Office</button>
+            <button type="button" class="chip-btn" data-rcpt-store="Thrift Store" data-rcpt-type="goodwill"><i data-icon="bag"></i> Other Thrift Store</button>
+            <button type="button" class="chip-btn" data-rcpt-store="Estate / Garage Sale" data-rcpt-type="goodwill"><i data-icon="home"></i> Estate / Garage Sale</button>
+          </div>
+
+          <form id="shoeboxForm" class="inline-form">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="rcptDate" class="input" required />
+            </label>
+            <label class="field">
+              <span>Store or Post Office</span>
+              <input type="text" id="rcptStore" class="input" placeholder="Goodwill, USPS, Walmart..." required />
+            </label>
+            <label class="field">
+              <span>Folder</span>
+              <select id="rcptType" class="input">
+                <option value="goodwill">Store Purchase Receipt (Goodwill / Thrift)</option>
+                <option value="usps">USPS Drop-Off / Postage Receipt</option>
+                <option value="supplies">Supplies Receipt</option>
+                <option value="other">Other Shop Receipt</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Receipt Total ($)</span>
+              <input type="number" id="rcptAmount" class="input" step="0.01" min="0" placeholder="0.00 if drop-off slip" />
+            </label>
+            <label class="field">
+              <span>Quick Note</span>
+              <input type="text" id="rcptNotes" class="input" placeholder="e.g. 3 jackets or 4 USPS packages" />
+            </label>
+            <label class="field">
+              <span>Receipt Photo</span>
+              <label class="btn btn-primary btn-sm file-btn" id="shoeboxPhotoLabel">
+                <i data-icon="camera"></i> Snap Photo
+                <input type="file" id="shoeboxPhotoInput" accept="image/*" capture="environment" hidden />
+              </label>
+            </label>
+            <div class="field field-btn">
+              <span>&nbsp;</span>
+              <button class="btn btn-accent" type="submit">+ Save Receipt</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+
+          <!-- Unified Visual Receipt Organizer Gallery (Pulls EVERY receipt across the whole app!) -->
+          <div class="vault-toolbar">
+            <div class="filter-pills" id="vaultFilterPills">
+              <button type="button" class="filter-pill active" data-vfilter="all">All Receipts</button>
+              <button type="button" class="filter-pill" data-vfilter="goodwill"><i data-icon="tag"></i> Goodwill &amp; Thrift</button>
+              <button type="button" class="filter-pill" data-vfilter="usps"><i data-icon="mail"></i> USPS &amp; Postage</button>
+              <button type="button" class="filter-pill" data-vfilter="supplies"><i data-icon="box"></i> Supplies</button>
+              <button type="button" class="filter-pill" data-vfilter="utilities"><i data-icon="bulb"></i> Utilities</button>
+              <button type="button" class="filter-pill" data-vfilter="meal"><i data-icon="receipt"></i> Travel &amp; Meals</button>
+            </div>
+            <div class="toolbar-inputs" style="max-width:380px;">
+              <input type="month" id="vaultMonthFilter" class="input" title="Filter receipts by month" />
+              <input type="search" id="vaultSearchInput" class="input" placeholder="Search Goodwill, USPS..." />
+            </div>
+          </div>
+
+          <div id="receiptVaultGrid" class="receipt-vault-grid"></div>
+        </section>
+
+        <!-- Supplies & Postage Log with Receipt Photo Vault + IRS Meals Rule Guardrail -->
+        <section class="card wo-panel" data-wo-panel="supplies" hidden>
+          <div class="card-head">
+            <div>
+              <h2>Supplies, Postage, Travel &amp; Business Meals</h2>
+              <p class="muted-sm">Log shipping boxes, tape, USPS counter postage, LLC fees, overnight buying trips, and qualifying meals.</p>
+            </div>
+          </div>
+
+          <div class="irs-meal-tip">
+            <strong><i data-icon="bulb"></i> When Does Food Count as a Tax Write-Off?</strong>
+            Grabbing coffee or lunch alone on a local Goodwill trip does <strong>not</strong> count. Food counts for <strong>50% off taxes</strong> only on an <strong>overnight out-of-town buying trip</strong> (hotels count 100%!) or a <strong>business meeting meal</strong> with a partner, supplier, or CPA.
+          </div>
+
+          <form id="supplyForm" class="inline-form" style="margin-top:14px;">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="supDate" class="input" required />
+            </label>
+            <label class="field field-wide">
+              <span>What did you buy?</span>
+              <input type="text" id="supDesc" class="input" placeholder="Polymailers, Shipping Tape, USPS Postage..." required />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <select id="supCategory" class="input">
+                <option value="Shipping Supplies">Shipping Supplies (Boxes, Mailers, Tape)</option>
+                <option value="Packaging & Labels">Labels &amp; Printer Paper</option>
+                <option value="Postage & Extra Shipping">USPS Counter Postage / Extra Labels</option>
+                <option value="Storage & Racks">Storage Totes &amp; Racks</option>
+                <option value="Tools & Equipment">Tools, Steamer &amp; Photo Lights</option>
+                <option value="LLC & Business Fees">LLC &amp; Business Fees</option>
+                <option value="Overnight Sourcing Travel">Overnight Buying Trip (Hotel / Flight — 100%)</option>
+                <option value="Business Meal (50% Deductible)">Qualifying Travel / Business Meal (Auto 50%)</option>
+                <option value="Other">Other Shop Supply</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Store / Vendor</span>
+              <input type="text" id="supVendor" class="input" placeholder="USPS, Amazon, Walmart..." />
+            </label>
+            <label class="field">
+              <span>Receipt Total ($)</span>
+              <input type="number" id="supAmount" class="input" step="0.01" min="0" placeholder="24.99" required />
+            </label>
+            <label class="field">
+              <span>Receipt Photo</span>
+              <label class="btn btn-outline btn-sm file-btn" id="supReceiptLabel">
+                <i data-icon="camera"></i> Snap Receipt
+                <input type="file" id="supReceiptInput" accept="image/*" hidden />
+              </label>
+            </label>
+            <div class="field field-btn">
+              <span>&nbsp;</span>
+              <button class="btn btn-primary" type="submit">+ Add Write-Off</button>
+            </div>
+          </form>
+
+          <div id="suppliesList" class="ledger-list"></div>
+        </section>
+      </section>
+
+      <!-- VIEW 4: GAS MILEAGE -->
+      <section class="view" id="view-mileage">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Gas Mileage Tracker (2026 IRS Rates)</h1>
+            <p class="page-subtitle">Automatically applies the IRS 2026 split rates: <strong>$0.725/mi</strong> (Jan–Jun) and <strong>$0.76/mi</strong> (Jul–Dec)!</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card">
+            <div class="kpi-label">Total Business Miles</div>
+            <div class="kpi-value num" id="milTotalMiles">0.0 mi</div>
+            <div class="kpi-meta" id="milRateMeta">Auto 2026: $0.725 H1 · $0.76 H2</div>
+          </article>
+          <article class="kpi-card kpi-profit">
+            <div class="kpi-label">IRS Mileage Write-Off (Line 9)</div>
+            <div class="kpi-value num" id="milTotalDeduction">$0.00</div>
+            <div class="kpi-meta">Deducted directly from taxable profit</div>
+          </article>
+          <article class="kpi-card kpi-tax">
+            <div class="kpi-label">Est. Taxes Knocked Off</div>
+            <div class="kpi-value num" id="milTaxSaved">$0.00</div>
+            <div class="kpi-meta">Cash kept in your pocket</div>
+          </article>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Log a Business Drive</h2>
+            <span class="pill pill-forest" id="milActiveRateBadge">Rate for selected date: $0.760/mi</span>
+          </div>
+
+          <div class="chip-row" id="mileagePresets">
+            <button type="button" class="chip-btn" data-dest="Goodwill" data-purpose="Thrift Sourcing">Goodwill</button>
+            <button type="button" class="chip-btn" data-dest="Goodwill Outlet Bins" data-purpose="Thrift Sourcing">Goodwill Bins</button>
+            <button type="button" class="chip-btn" data-dest="USPS Post Office" data-purpose="Shipping Drop-Off">Post Office</button>
+            <button type="button" class="chip-btn" data-dest="Estate Sale" data-purpose="Thrift Sourcing">Estate Sale</button>
+            <button type="button" class="chip-btn" data-dest="Garage Sales" data-purpose="Thrift Sourcing">Garage Sales</button>
+            <button type="button" class="chip-btn" data-dest="Packaging Supply Run" data-purpose="Supplies Pickup">Supply Run</button>
+          </div>
+
+          <form id="mileageForm" class="inline-form">
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="milDate" class="input" required />
+            </label>
+            <label class="field field-wide">
+              <span>Where did you go?</span>
+              <input type="text" id="milDest" class="input" placeholder="Goodwill on Main St, Estate Sale, Post Office..." required />
+            </label>
+            <label class="field">
+              <span>Purpose</span>
+              <select id="milPurpose" class="input">
+                <option value="Thrift Sourcing">Thrift Sourcing</option>
+                <option value="Shipping Drop-Off">Shipping Drop-Off</option>
+                <option value="Supplies Pickup">Supplies Pickup</option>
+                <option value="Local Buyer Meetup">Local Buyer Meetup</option>
+                <option value="Other Business Errand">Other Business Errand</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Miles Driven</span>
+              <input type="number" id="milMiles" class="input" step="0.1" min="0.1" placeholder="12.5" required />
+            </label>
+            <label class="field checkbox-field">
+              <span>There &amp; Back?</span>
+              <span class="toggle-line">
+                <input type="checkbox" id="milRoundTrip" />
+                <span>Round Trip (×2 miles)</span>
+              </span>
+            </label>
+            <div class="field field-btn">
+              <span>&nbsp;</span>
+              <button class="btn btn-primary" type="submit">+ Log Drive</button>
+            </div>
+          </form>
+
+          <div class="live-calc-strip" id="milPreviewStrip">Enter miles to see your instant IRS tax deduction.</div>
+          <div id="mileageList" class="ledger-list"></div>
+        </section>
+      </section>
+
+      <!-- VIEW 5: TAXES & IRS SCHEDULE C EXPORT -->
+      <section class="view" id="view-taxes">
+        <!-- Aesthetic Hero Greeting & Monthly Goal Banner -->
+        <section class="vibe-hero no-print" id="vibeHeroBanner">
+          <div class="vibe-hero-overlay">
+            <div class="vibe-hero-top">
+              <div>
+                <div class="vibe-greeting" id="vibeGreetingText">Welcome back, Autumn</div>
+                <p class="vibe-mantra" id="vibeMantraText">Every thrift find is a little treasure — keep shining!</p>
+              </div>
+              <button class="vibe-edit-chip" data-goto="customize" type="button"><i data-icon="palette"></i> Customize Vibe</button>
+            </div>
+            <div class="vibe-goal-box">
+              <div class="vibe-goal-row">
+                <span id="vibeGoalLabel">Monthly Sales Goal</span>
+                <strong class="num" id="vibeGoalNumbers">$0.00 / $500.00 (0%)</strong>
+              </div>
+              <div class="vibe-goal-track">
+                <div class="vibe-goal-fill" id="vibeGoalFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="page-head no-print">
+          <div>
+            <h1 class="page-title">Tax Center &amp; IRS Schedule C Export</h1>
+            <p class="page-subtitle">1099-K tracker, By-Sale / Quarterly / Yearly payment options, and 1-click IRS Schedule C &amp; Form 8829 export.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline" id="printTaxBtn" type="button"><i data-icon="printer"></i> Print / Save PDF</button>
+            <button class="btn btn-primary" id="exportCsvBtn" type="button">⬇ 1-Click IRS Schedule C CSV</button>
+          </div>
+        </div>
+
+        <!-- Savings Celebration Banner -->
+        <div class="savings-banner">
+          <div>
+            <div class="savings-eyebrow">Total Taxes Saved By Your Write-Offs</div>
+            <div class="savings-big num" id="taxSavedHero">$0.00</div>
+            <div class="savings-sub" id="taxSavedSub">From $0.00 in deductible platform fees, shipping, supplies, utilities %, home office, and mileage.</div>
+          </div>
+          <div class="savings-rate-box no-print">
+            <label class="field">
+              <span>Tax Rate (%)</span>
+              <input type="number" id="setTaxRate" class="input" min="5" max="50" step="1" />
+            </label>
+            <label class="field">
+              <span>Last Year's Unsold Stock ($)</span>
+              <input type="number" id="setBegInventory" class="input" min="0" step="0.01" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 3 Payment Options Side-by-Side -->
+        <div class="kpi-grid kpi-grid-3">
+          <article class="kpi-card tax-opt-card">
+            <div class="pill pill-amber">Option 1 · Easiest Habit</div>
+            <div class="kpi-label">Save After Every Sale</div>
+            <div class="kpi-value num" id="taxOptBySale">$0.00</div>
+            <div class="kpi-meta" id="taxOptBySaleMeta">Average tax per sold item — tuck it away after every sale</div>
+          </article>
+
+          <article class="kpi-card tax-opt-card">
+            <div class="pill pill-forest">Option 2 · Pay 4× a Year</div>
+            <div class="kpi-label">Quarterly Tax Payments</div>
+            <div class="kpi-value num" id="taxOptQuarterly">$0.00</div>
+            <div class="kpi-meta">Due Apr 15 · Jun 15 · Sep 15 · Jan 15</div>
+          </article>
+
+          <article class="kpi-card tax-opt-card">
+            <div class="pill pill-neutral">Option 3 · Once a Year</div>
+            <div class="kpi-label">Yearly Tax Total (Apr 15)</div>
+            <div class="kpi-value num" id="taxOptYearly">$0.00</div>
+            <div class="kpi-meta" id="taxOptYearlyMeta">Based on $0.00 True Taxable Profit</div>
+          </article>
+        </div>
+
+        <!-- 1099-K Tracker Card -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Tax Form 1099-K Tracker (2026 Rules)</h2>
+              <p class="muted-sm">Platforms send a 1099-K at <strong>$20,000 AND 200+ sales</strong> federally (lower in some states). Remember: you only pay taxes on your <strong>profit</strong>, not the big gross number on a 1099-K!</p>
+            </div>
+            <span class="pill pill-forest" id="badge1099kStatus">Under Limit</span>
+          </div>
+          <div class="grid-1099k" id="reconcile1099kBox"></div>
+        </section>
+
+        <!-- Printable IRS Schedule C & Form 8829 Filing Cheat-Sheet -->
+        <section class="card schedule-c-sheet" id="scheduleCSheet">
+          <div class="sheet-header">
+            <div class="sheet-brand-row">
+              <img src="icon.svg" alt="" class="sheet-logo" id="sheetLogoImg" />
+              <div>
+                <div class="sheet-kicker">IRS SCHEDULE C (FORM 1040) &amp; FORM 8829 — FILING CHEAT-SHEET</div>
+                <h2 id="sheetBusinessTitle">Black Fawn Trading LLC — Tax Year 2026</h2>
+                <p class="muted-sm">Copy each line directly into TurboTax, H&amp;R Block, FreeTaxUSA, or hand to your CPA.</p>
+              </div>
+            </div>
+            <div class="sheet-stamp" id="sheetGeneratedDate"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>IRS Box / Line</th>
+                  <th>Category</th>
+                  <th>Breakdown / Notes</th>
+                  <th class="num-col">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleCTableBody"></tbody>
+            </table>
+          </div>
+
+          <p class="tax-disclaimer">
+            * Informational bookkeeping worksheet. Estimated tax uses your configured combined self-employment + income tax reserve rate; confirm final return figures with your tax software or CPA.
+          </p>
+        </section>
+      </section>
+
+      <!-- VIEW 6: BRAND STUDIO, CUSTOM COLORS & EMAIL ALERTS -->
+      <section class="view" id="view-customize">
+        <!-- Aesthetic Hero Greeting & Monthly Goal Banner -->
+        <section class="vibe-hero no-print" id="vibeHeroBanner">
+          <div class="vibe-hero-overlay">
+            <div class="vibe-hero-top">
+              <div>
+                <div class="vibe-greeting" id="vibeGreetingText">Welcome back, Autumn</div>
+                <p class="vibe-mantra" id="vibeMantraText">Every thrift find is a little treasure — keep shining!</p>
+              </div>
+              <button class="vibe-edit-chip" data-goto="customize" type="button"><i data-icon="palette"></i> Customize Vibe</button>
+            </div>
+            <div class="vibe-goal-box">
+              <div class="vibe-goal-row">
+                <span id="vibeGoalLabel">Monthly Sales Goal</span>
+                <strong class="num" id="vibeGoalNumbers">$0.00 / $500.00 (0%)</strong>
+              </div>
+              <div class="vibe-goal-track">
+                <div class="vibe-goal-fill" id="vibeGoalFill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="page-head no-print">
+          <div>
+            <h1 class="page-title">Settings, Themes &amp; Alerts</h1>
+            <p class="page-subtitle">Make this shop dashboard feel uniquely yours — goal companion, logo, light/dark themes, and tax reminders.</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn btn-outline" id="openTutorialFromBrandBtn" type="button">? Open Tutorial</button>
+          </div>
+        </div>
+
+        <!-- 3 Focused Brand & Alerts Sub-Tabs (Hick's Law) -->
+        <div class="subtab-bar" id="customizeSubTabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-cust-tab="look"><i data-icon="palette"></i> Themes &amp; Studio Style</button>
+          <button type="button" class="subtab-btn" data-cust-tab="alerts"><i data-icon="calendar"></i> Alerts &amp; Tax Calendar</button>
+          <button type="button" class="subtab-btn" data-cust-tab="profile"><i data-icon="sliders"></i> Logo, Profile &amp; Backup</button>
+        </div>
+
+        <!-- Logo & Business Profile -->
+        <section class="card cust-panel" data-cust-panel="profile" hidden>
+          <div class="card-head">
+            <div>
+              <h2>1. Business Identity &amp; Custom Logo</h2>
+              <p class="muted-sm">Your uploaded logo appears in the sidebar, mobile header, and on your printable IRS Schedule C PDF!</p>
+            </div>
+          </div>
+
+          <div class="logo-studio-row">
+            <div class="logo-preview-frame">
+              <img src="icon.svg" alt="Custom business logo preview" id="brandLogoPreview" />
+            </div>
+            <div class="logo-studio-controls">
+              <div class="photo-actions">
+                <label class="btn btn-primary btn-sm file-btn">
+                  ⬆ Upload Your Logo
+                  <input type="file" id="brandLogoInput" accept="image/*" hidden />
+                </label>
+                <button class="btn btn-outline btn-sm" id="resetLogoBtn" type="button">Reset Default Logo</button>
+              </div>
+              <p class="muted-sm">Supports PNG, JPG, WEBP, or SVG. Square logos look sharpest.</p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid-3">
+            <label class="field">
+              <span>Business Name</span>
+              <input type="text" id="setBusinessName" class="input" />
+            </label>
+            <label class="field">
+              <span>Tax Year</span>
+              <input type="number" id="setTaxYear" class="input" min="2020" max="2035" />
+            </label>
+            <label class="field">
+              <span>State 1099-K Alert ($)</span>
+              <input type="number" id="setState1099k" class="input" min="100" step="100" />
+            </label>
+          </div>
+
+          <div class="toggle-settings-row">
+            <label class="toggle-line">
+              <input type="checkbox" id="setAuto2026Mileage" checked />
+              <span>Auto-apply 2026 IRS Split Mileage Rates ($0.725 Jan–Jun / $0.76 Jul–Dec)</span>
+            </label>
+            <button class="btn btn-primary btn-sm" id="saveProfileBtn" type="button">Save Business Profile</button>
+          </div>
+        </section>
+
+        <!-- Full Color Customizer -->
+        <section class="card cust-panel" data-cust-panel="look">
+          <div class="card-head">
+            <div>
+              <h2>2. Theme Presets &amp; Custom Colors</h2>
+              <p class="muted-sm">Pick a curated boutique palette or customize every color in real time.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="resetColorsBtn" type="button">Reset Default Colors</button>
+          </div>
+
+          <div class="theme-presets-grid" id="themePresetsGrid"></div>
+
+          <div class="divider"></div>
+
+          <div class="color-pickers-grid">
+            <label class="color-field">
+              <span>Brand / Sidebar Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorForest" value="#183129" />
+                <code id="colorForestHex">#183129</code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>Accent / Highlight Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorCopper" value="#B86B43" />
+                <code id="colorCopperHex">#B86B43</code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>Page Background Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorBg" value="#F6F2EA" />
+                <code id="colorBgHex">#F6F2EA</code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>Card Surface Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorSurface" value="#FFFFFF" />
+                <code id="colorSurfaceHex">#FFFFFF</code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>Profit Positive Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorProfit" value="#177854" />
+                <code id="colorProfitHex">#177854</code>
+              </div>
+            </label>
+            <label class="color-field">
+              <span>Main Text Ink Color</span>
+              <div class="color-input-wrap">
+                <input type="color" id="colorInk" value="#1C2320" />
+                <code id="colorInkHex">#1C2320</code>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Cute Aesthetics, Stickers, Banner & Celebrations -->
+        <section class="card cust-panel" data-cust-panel="look">
+          <div class="card-head">
+            <div>
+              <h2>2B. Studio Style, Fonts &amp; Sale Celebrations</h2>
+              <p class="muted-sm">Personalize your shop's mood with cozy fonts, pillowy cards, dainty background patterns, custom cover banners, and celebratory sale sparkles.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="testConfettiBtn" type="button"><i data-icon="sparkles"></i> Test Sale Sparkles</button>
+          </div>
+
+          <div class="form-grid-4">
+            <label class="field">
+              <span>Your First Name (Greeting)</span>
+              <input type="text" id="vibeGreetingName" class="input" placeholder="Autumn" />
+            </label>
+            <label class="field field-span-2">
+              <span>Shop Mantra / Daily Affirmation</span>
+              <div class="mantra-input-row">
+                <input type="text" id="vibeShopMantra" class="input" placeholder="Every thrift find is a little treasure!" />
+                <button class="btn btn-outline btn-sm" id="shuffleMantraBtn" type="button" title="Shuffle cute affirmation"><i data-icon="sparkles"></i></button>
+              </div>
+            </label>
+            <label class="field">
+              <span>Monthly Sales Goal ($)</span>
+              <input type="number" id="vibeMonthlyGoal" class="input" min="0" step="25" placeholder="500" />
+            </label>
+          </div>
+
+          <div class="form-grid-4" style="margin-top:12px;">
+            <label class="field">
+              <span>Greeting Accent Style</span>
+              <select id="vibeStickerPack" class="input">
+                <option value="none">Clean Minimal (No Accents)</option>
+                <option value="woodland">Woodland Fawn</option>
+                <option value="matcha">Soft Sage</option>
+                <option value="florals">Botanical Florals</option>
+                <option value="bows">Boutique Bows</option>
+                <option value="cherry">Vintage Cherry</option>
+                <option value="y2k">Retro Spark</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Font Style</span>
+              <select id="vibeFontStyle" class="input">
+                <option value="modern">Clean Modern Pro</option>
+                <option value="editorial">Editorial Serif</option>
+                <option value="cozy">Soft Rounded</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Card Shape</span>
+              <select id="vibeCardRadius" class="input">
+                <option value="soft">Balanced Soft (14px)</option>
+                <option value="sharp">Sharp Pro (8px)</option>
+                <option value="pillowy">Extra Rounded (24px)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Background Texture</span>
+              <select id="vibeBgPattern" class="input">
+                <option value="solid">Solid Clean</option>
+                <option value="grid">Subtle Planner Grid</option>
+                <option value="dots">Soft Dots</option>
+                <option value="gingham">Woven Check</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Goal Companion Picker & Live Piece-by-Piece Preview -->
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <h3 class="subhead" style="margin:0;">Monthly Sales Goal Companion (Optional Visual)</h3>
+              <p class="muted-sm" style="margin:2px 0 0;">Pick a companion that builds piece-by-piece as you sell — or turn it off for a clean numbers-only dashboard.</p>
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="align-items:center; margin-bottom:14px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <label class="field">
+                <span>Goal Companion Theme</span>
+                <select id="vibeGoalCompanion" class="input">
+                  <option value="fawn">Black Fawn (Meadow → Brook → Berries → Baby Fawn → Gold Spots → Antlers)</option>
+                  <option value="flower">Golden Flower (Smiling Pot → Stem → Leaves → Petals → Bloom)</option>
+                  <option value="dog">Chubby Pug (Bowl → Water → Kibble → Baby Pug → Collar → Bone)</option>
+                  <option value="cat">Kawaii Cozy Cat (Cushion → Milk → Yarn → Kitten → Fish → Crown)</option>
+                  <option value="tree">Woodland Oak Tree (Acorn → Trunk → Branches → Canopy → Bird)</option>
+                </select>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeShowGoalWidget" checked />
+                <span>Show Goal Companion on Overview (Uncheck for Minimal / Numbers-Only)</span>
+              </label>
+              <label class="field">
+                <span>Test Progression Preview: <strong id="vibePreviewPctLabel" class="num">55%</strong> — <span id="vibePreviewStageLabel" class="muted-sm">Building...</span></span>
+                <input type="range" id="vibeGoalPreviewRange" min="0" max="100" step="5" value="55" style="width:100%; accent-color:var(--forest);" />
+              </label>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:14px; background:var(--surface-warm, #F5EFE6); border:1px solid var(--border);">
+              <div class="living-art-wrap" id="vibeCompanionPreviewArt" style="max-width:170px;"></div>
+              <div id="vibePreviewNextUnlock" class="muted-sm" style="text-align:center;font-weight:700;color:var(--forest);"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="card-head" style="margin-bottom:8px;">
+            <div>
+              <h3 class="subhead" style="margin:0;">Shop Care / Daily Check-In Settings</h3>
+              <p class="muted-sm" style="margin:2px 0 0;">Control whether your daily task card shows on Overview and whether it includes auto-generated marketing tasks.</p>
+            </div>
+          </div>
+          <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px;">
+            <label class="toggle-line">
+              <input type="checkbox" id="vibeShowShopCare" checked />
+              <span>Show Shop Care / Daily Check-In on Overview</span>
+            </label>
+            <label class="toggle-line">
+              <input type="checkbox" id="vibeAutoShopCare" checked />
+              <span>Auto-Generate Smart Marketing Tasks (Uncheck to use ONLY your own daily tasks)</span>
+            </label>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="form-grid-2" style="align-items:end;">
+            <label class="field">
+              <span>Home Cover Banner Style</span>
+              <select id="vibeBannerStyle" class="input">
+                <option value="botanical">Black Fawn Pine &amp; Copper</option>
+                <option value="steel">Carbon Steel &amp; Slate (Tech / Auto)</option>
+                <option value="navy">Nordic Navy Minimal</option>
+                <option value="coffee">Bookshop Walnut &amp; Oak</option>
+                <option value="matcha">Soft Sage Botanical</option>
+                <option value="coquette">Dusty Rose Muted</option>
+                <option value="lavender">Soft Wisteria Slate</option>
+                <option value="custom">My Uploaded Cover Photo</option>
+              </select>
+            </label>
+            <div class="photo-actions">
+              <label class="btn btn-outline btn-sm file-btn">
+                <i data-icon="image"></i> Upload Custom Cover Banner
+                <input type="file" id="vibeBannerInput" accept="image/*" hidden />
+              </label>
+              <button class="btn btn-ghost btn-sm" id="clearBannerBtn" type="button">Reset Banner</button>
+            </div>
+          </div>
+
+          <div class="toggle-settings-row">
+            <div style="display:flex; gap:18px; flex-wrap:wrap;">
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeShowBanner" checked />
+                <span>Show Greeting Banner on Home</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeShowQuote" checked />
+                <span>Show Motivational Quote Line</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeAutoStageQuote" checked />
+                <span>Auto-Tailor Quote to My Business Stage (Startup → Break-Even → Scaling)</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeSaleCelebration" checked />
+                <span>Sparkle Confetti Celebration When an Item Sells!</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="vibeDarkMode" />
+                <span><i data-icon="moon"></i> Dark Mode (Easy on the eyes for night listing)</span>
+              </label>
+            </div>
+            <button class="btn btn-primary btn-sm" id="saveVibeBtn" type="button">Save Studio Style</button>
+          </div>
+        </section>
+
+        <!-- Email Alerts & Tax Reminders -->
+        <section class="card cust-panel" data-cust-panel="alerts" hidden>
+          <div class="card-head">
+            <div>
+              <h2>3. Email Alerts &amp; IRS Tax Reminders</h2>
+              <p class="muted-sm">Never miss a quarterly IRS deadline or forget to transfer your Tax Jar.</p>
+            </div>
+          </div>
+
+          <!-- Instant Zero-Config Actions -->
+          <div class="instant-alerts-box">
+            <div>
+              <strong>Zero-Setup Instant Alerts (Works Right Now on iPhone, iPad &amp; Mac)</strong>
+              <p class="muted-sm">Send a pre-filled Profit &amp; Schedule C summary via your Mail app, or add all 4 IRS 1040-ES quarterly due dates with 14-day &amp; 3-day push alarms straight to your Calendar!</p>
+            </div>
+            <div class="backup-row" style="margin-top:10px;">
+              <button class="btn btn-primary btn-sm" id="mailtoSummaryBtn" type="button"><i data-icon="mail"></i> Email Snapshot via Mail App</button>
+              <button class="btn btn-outline btn-sm" id="downloadIcsBtn" type="button"><i data-icon="calendar"></i> Add IRS Tax Deadlines to Calendar (.ics)</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Automated SMTP Alert Settings -->
+          <h3 class="subhead">Automated Direct Email Alerts (Optional SMTP — Gmail / iCloud / Outlook)</h3>
+          <form id="alertsForm" class="alerts-form">
+            <div class="form-grid-2">
+              <label class="field">
+                <span>Send Alerts To (Your Email)</span>
+                <input type="email" id="alertEmail" class="input" placeholder="you@gmail.com" />
+              </label>
+              <label class="field">
+                <span>Tax Jar Milestone Alert ($)</span>
+                <input type="number" id="alertTaxJarThreshold" class="input" min="25" step="25" placeholder="250" />
+              </label>
+            </div>
+
+            <div class="alert-toggles-grid">
+              <label class="toggle-line">
+                <input type="checkbox" id="alertQuarterly" checked />
+                <span>Quarterly IRS 1040-ES Deadline Alerts (14 days prior)</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="alert1099k" checked />
+                <span>1099-K Threshold Warning Alert (75% &amp; 100%)</span>
+              </label>
+              <label class="toggle-line">
+                <input type="checkbox" id="alertWeekly" />
+                <span>Weekly Profit &amp; Tax Jar Digest</span>
+              </label>
+            </div>
+
+            <details class="smtp-drawer">
+              <summary>Optional: Connect Your Email Account (Gmail / iCloud / Outlook)</summary>
+              <div class="form-grid-4" style="margin-top:12px;">
+                <label class="field">
+                  <span>Email Server (SMTP)</span>
+                  <input type="text" id="smtpHost" class="input" placeholder="smtp.gmail.com" />
+                </label>
+                <label class="field">
+                  <span>Port</span>
+                  <input type="number" id="smtpPort" class="input" placeholder="587" />
+                </label>
+                <label class="field">
+                  <span>Your Email Address</span>
+                  <input type="email" id="smtpUser" class="input" placeholder="you@gmail.com" />
+                </label>
+                <label class="field">
+                  <span>App Password</span>
+                  <input type="password" id="smtpPassword" class="input" placeholder="16-char App Password" autocomplete="new-password" />
+                </label>
+              </div>
+              <p class="muted-sm" style="margin-top:8px;">Tip: For Gmail, create a 16-character <em>App Password</em> in Google Account → Security → 2-Step Verification. Saved privately on your computer.</p>
+            </details>
+
+            <div class="backup-row">
+              <button class="btn btn-primary" type="submit">Save Alert Settings</button>
+              <button class="btn btn-outline" id="sendTestEmailBtn" type="button"><i data-icon="mail"></i> Send Test Email Now</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Data Backup & Restore -->
+        <section class="card cust-panel" data-cust-panel="profile" hidden>
+          <div class="card-head">
+            <div>
+              <h2>4. Save or Restore a Copy of Your Shop Data</h2>
+              <p class="muted-sm">Keep a personal backup file of all your items, receipts, mileage, and colors anytime.</p>
+            </div>
+          </div>
+          <div class="backup-row" style="margin-top:0;">
+            <button class="btn btn-outline" id="downloadBackupBtn" type="button">⬇ Save Copy of My Data</button>
+            <label class="btn btn-outline file-btn">
+              ⬆ Restore Saved Data
+              <input type="file" id="restoreBackupInput" accept="application/json" hidden />
+            </label>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Mobile Thumb-Zone Floating Action Button (Fitts's & Jakob's Law) -->
+    <button class="mobile-fab no-print" id="mobileFabBtn" type="button" aria-label="Add Item with Photo">+</button>
+
+    <!-- Mobile / iPhone Bottom Tab Bar -->
+    <nav class="bottom-nav no-print" aria-label="Mobile Navigation">
+      <button class="bnav-item active" data-view="overview" type="button">
+        <span class="bnav-ico">◈</span><span>Home</span>
+      </button>
+      <button class="bnav-item" data-view="inventory" type="button">
+        <span class="bnav-ico">◫</span><span>Items</span>
+      </button>
+      <button class="bnav-item" data-view="writeoffs" type="button">
+        <span class="bnav-ico">✦</span><span>Write-Offs</span>
+      </button>
+      <button class="bnav-item" data-view="mileage" type="button">
+        <span class="bnav-ico">➜</span><span>Mileage</span>
+      </button>
+      <button class="bnav-item" data-view="taxes" type="button">
+        <span class="bnav-ico">§</span><span>Taxes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ADD / EDIT ITEM MODAL -->
+  <div class="modal-backdrop no-print" id="itemModalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+      <div class="modal-head">
+        <h2 id="itemModalTitle">Add Inventory Item</h2>
+        <button class="icon-close" id="closeItemModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="itemForm" class="modal-body">
+        <input type="hidden" id="itemId" />
+
+        <div class="photo-uploader">
+          <div class="photo-preview-box" id="itemPhotoPreviewBox">
+            <img id="itemPhotoPreview" alt="Item preview" hidden />
+            <div id="itemPhotoPlaceholder" class="photo-placeholder">
+              <div class="photo-cam-ico"><i data-icon="camera" data-icon-class="bf-ic-xl"></i></div>
+              <div>Snap a photo or choose from Camera Roll</div>
+            </div>
+          </div>
+          <div class="photo-actions">
+            <label class="btn btn-primary btn-sm file-btn">
+              <i data-icon="camera"></i> Take Photo
+              <input type="file" id="itemPhotoCamera" accept="image/*" capture="environment" hidden />
+            </label>
+            <label class="btn btn-outline btn-sm file-btn">
+              <i data-icon="image"></i> Photo Library
+              <input type="file" id="itemPhotoLibrary" accept="image/*" hidden />
+            </label>
+            <button class="btn btn-ghost btn-sm" id="clearPhotoBtn" type="button" hidden>Remove</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Item Name *</span>
+            <input type="text" id="itemName" class="input" placeholder="e.g. Vintage 90s Carhartt Chore Jacket" required />
+          </label>
+
+          <label class="field">
+            <span>Item ID / SKU # (Optional)</span>
+            <input type="text" id="itemSkuId" class="input" placeholder="e.g. 283" />
+          </label>
+
+          <label class="field">
+            <span>Buy Cost ($) *</span>
+            <input type="number" id="itemBuyCost" class="input" step="0.01" min="0" placeholder="8.50" required />
+          </label>
+
+          <label class="field">
+            <span>Asking / List Price ($)</span>
+            <input type="number" id="itemListPrice" class="input" step="0.01" min="0" placeholder="24.00" />
+          </label>
+
+          <label class="field">
+            <span>Item Weight (oz)</span>
+            <input type="number" id="itemWeightOz" class="input" step="0.1" min="0" placeholder="14" />
+          </label>
+
+          <label class="field">
+            <span>Size / Dimensions / ISBN</span>
+            <input type="text" id="itemSizeSpec" class="input" placeholder="e.g. Size 29, 12x9in, ISBN..." />
+          </label>
+        </div>
+
+        <!-- Auto Shipping Tier Box -->
+        <div class="shipping-tier-box">
+          <div>
+            <div class="tier-label">Suggested Shipping Label</div>
+            <div class="tier-name" id="itemTierDisplay">Extra Small (Under 4 oz) — Est. $4.25</div>
+          </div>
+          <div class="tier-controls">
+            <label class="field-inline">
+              <span>Label $</span>
+              <input type="number" id="itemShippingCost" class="input input-sm" step="0.01" min="0" />
+            </label>
+            <label class="toggle-line">
+              <input type="checkbox" id="itemBuyerPaidShipping" checked />
+              <span>Buyer pays shipping</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Where You Sell It</span>
+            <select id="itemPlatform" class="input">
+              <option value="ebay">eBay (13.6% + $0.40)</option>
+              <option value="whatnot">Whatnot Live (8% + 2.9% + $0.30)</option>
+              <option value="poshmark">Poshmark ($2.95 &lt;$15 / 20%)</option>
+              <option value="etsy">Etsy (9.5% + $0.45)</option>
+              <option value="depop">Depop (3.3% + $0.45)</option>
+              <option value="mercari">Mercari (10% flat)</option>
+              <option value="facebook">Facebook (10%, $0.80 min)</option>
+              <option value="vinted">Vinted (0% seller fee)</option>
+              <option value="local">Local / Cash (0% fee)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Item Status</span>
+            <select id="itemStatus" class="input">
+              <option value="in_stock">In Stock (Not Listed Yet)</option>
+              <option value="listed">Listed For Sale</option>
+              <option value="sold">Sold!</option>
+              <option value="returned">Returned / Refunded</option>
+              <option value="personal_use">Kept for Myself / Donated</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Sold / Returned Details -->
+        <div id="soldFieldsBox" class="sold-fields-box" hidden>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Sold Price ($) *</span>
+              <input type="number" id="itemSoldPrice" class="input" step="0.01" min="0" placeholder="48.00" />
+            </label>
+            <label class="field">
+              <span>Date Sold</span>
+              <input type="date" id="itemSaleDate" class="input" />
+            </label>
+          </div>
+          <label class="field" id="refundAmountField" hidden>
+            <span>Amount Refunded to Buyer ($)</span>
+            <input type="number" id="itemRefundAmount" class="input" step="0.01" min="0" placeholder="48.00" />
+          </label>
+          <div class="live-profit-card" id="itemLiveProfitCard"></div>
+        </div>
+
+        <!-- Progressive Disclosure: Optional Details Drawer -->
+        <details class="more-details-drawer" id="itemMoreDetails">
+          <summary>▸ More Details (Cross-Listed, Tracking #, Store, Photos &amp; Receipt)</summary>
+          <div class="form-grid-2" style="margin-top:12px;">
+            <label class="field">
+              <span>Cross-Listed On (All Platforms)</span>
+              <input type="text" id="itemCrossListed" class="input" placeholder="e.g. Vinted, eBay, Depop, Etsy" />
+            </label>
+            <label class="field">
+              <span>Photos Status</span>
+              <select id="itemPhotosStatus" class="input">
+                <option value="Y">Yes — Photos Done</option>
+                <option value="N">No — Needs Photos</option>
+                <option value="NU">Needs Upload (NU)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ship Date</span>
+              <input type="date" id="itemShipDate" class="input" />
+            </label>
+            <label class="field">
+              <span>Delivered / Arrival Date</span>
+              <input type="date" id="itemArrivalDate" class="input" />
+            </label>
+            <label class="field field-span-2">
+              <span>USPS / Carrier Tracking #</span>
+              <input type="text" id="itemTrackingNum" class="input" placeholder="943463620812..." />
+            </label>
+            <label class="field">
+              <span>Where Stored at Home</span>
+              <input type="text" id="itemStorageLocation" class="input" placeholder="e.g. Guest Closet, Blue Tote #2" />
+            </label>
+            <label class="field">
+              <span>Cleaning / Repair Cost ($)</span>
+              <input type="number" id="itemPrepCost" class="input" step="0.01" min="0" placeholder="0.00 (dry clean, parts)" />
+            </label>
+            <label class="field">
+              <span>Store / Source</span>
+              <input type="text" id="itemLotName" class="input" placeholder="e.g. Goodwill Lawton #1, Estate Sale" />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <input type="text" id="itemCategory" class="input" placeholder="Jacket, Pyrex, Boots..." />
+            </label>
+            <label class="field">
+              <span>Date Bought</span>
+              <input type="date" id="itemPurchaseDate" class="input" />
+            </label>
+            <label class="field">
+              <span>Notes</span>
+              <input type="text" id="itemNotes" class="input" placeholder="Store, size, or small flaws..." />
+            </label>
+            <div class="field field-span-2">
+              <span>Goodwill / Thrift Purchase Receipt Photo (Auto-Saved in Shoebox)</span>
+              <div class="photo-actions">
+                <label class="btn btn-outline btn-sm file-btn" id="itemReceiptLabel">
+                  <i data-icon="receipt"></i> Attach Goodwill / Store Receipt
+                  <input type="file" id="itemReceiptInput" accept="image/*" hidden />
+                </label>
+                <button class="btn btn-ghost btn-sm" id="itemViewReceiptBtn" type="button" hidden>View Saved Receipt</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="modal-footer">
+          <button class="btn btn-danger-ghost" id="deleteItemBtn" type="button" hidden>Delete Item</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-outline" id="cancelItemBtn" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Save Item</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SPLIT ONE MULTI-ITEM RECEIPT MODAL -->
+  <div class="modal-backdrop no-print" id="lotModalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="lotModalTitle">
+      <div class="modal-head">
+        <h2 id="lotModalTitle"><i data-icon="receipt"></i> Split One Receipt (Multiple Items)</h2>
+        <button class="icon-close" id="closeLotModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="lotForm" class="modal-body">
+        <p class="muted-sm" style="margin:0;">Bought several items on one Goodwill receipt or a garage sale bundle? Enter the total you paid and we'll split the cost evenly across every item!</p>
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Store or Trip Name *</span>
+            <input type="text" id="lotNameInput" class="input" placeholder="e.g. Goodwill Saturday Trip" required />
+          </label>
+          <label class="field">
+            <span>Date Bought</span>
+            <input type="date" id="lotDateInput" class="input" />
+          </label>
+          <label class="field">
+            <span>Total Receipt Paid ($) *</span>
+            <input type="number" id="lotTotalCost" class="input" step="0.01" min="0.01" placeholder="36.00" required />
+          </label>
+          <label class="field">
+            <span>How Many Items?</span>
+            <input type="number" id="lotItemCount" class="input" min="1" max="100" value="6" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Item Names (Optional — 1 per line; leave blank to auto-number)</span>
+          <textarea id="lotNamesText" class="input textarea" rows="4" placeholder="Vintage Levi's 501 Jeans&#10;Carhartt Hoodie&#10;Nike Windbreaker&#10;Pyrex Bowl"></textarea>
+        </label>
+
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Where You'll Sell Them</span>
+            <select id="lotPlatform" class="input">
+              <option value="ebay">eBay</option>
+              <option value="whatnot">Whatnot Live</option>
+              <option value="poshmark">Poshmark</option>
+              <option value="depop">Depop</option>
+              <option value="etsy">Etsy</option>
+              <option value="vinted">Vinted</option>
+              <option value="mercari">Mercari</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Where Stored at Home (Optional)</span>
+            <input type="text" id="lotStorageLocation" class="input" placeholder="e.g. Guest Closet, Tote #2" />
+          </label>
+          <label class="field field-span-2">
+            <span>Average Weight per Item (oz)</span>
+            <input type="number" id="lotWeightOz" class="input" value="12" min="0" step="0.5" />
+          </label>
+          <div class="field field-span-2">
+            <span>Snap Store Receipt Photo (Optional — Auto-Saved in Receipt Folder!)</span>
+            <label class="btn btn-outline btn-sm file-btn" id="lotReceiptLabel" style="width:fit-content;">
+              <i data-icon="camera"></i> Snap Receipt Photo
+              <input type="file" id="lotReceiptInput" accept="image/*" capture="environment" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="live-calc-strip" id="lotSplitPreview">Enter total receipt &amp; item count to see cost per item.</div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button class="btn btn-outline" id="cancelLotBtn" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Add All Items to Inventory</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE QUICK-START TUTORIAL MODAL -->
+  <div class="modal-backdrop no-print" id="tutorialBackdrop" hidden>
+    <div class="modal-card tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-kicker" id="tutorialStepBadge">STEP 1 OF 5</div>
+          <h2 id="tutorialTitle">Welcome to Your Reseller Dashboard</h2>
+        </div>
+        <button class="icon-close" id="closeTutorialBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tutorial-hero" id="tutorialIcon"><i data-icon="camera" data-icon-class="bf-ic-xl"></i></div>
+        <p class="tutorial-desc" id="tutorialBody"></p>
+        <div class="tutorial-tips" id="tutorialTips"></div>
+        <div class="tutorial-dots" id="tutorialDots"></div>
+        <div class="modal-footer">
+          <button class="btn btn-outline btn-sm" id="tutorialJumpBtn" type="button">Open This Tab →</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-ghost btn-sm" id="tutorialPrevBtn" type="button">Back</button>
+            <button class="btn btn-primary btn-sm" id="tutorialNextBtn" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT PHOTO LIGHTBOX MODAL -->
+  <div class="modal-backdrop no-print" id="receiptLightboxBackdrop" hidden>
+    <div class="modal-card lightbox-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="receiptLightboxTitle">Receipt Photo</h2>
+        <button class="icon-close" id="closeLightboxBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <img id="receiptLightboxImg" alt="Saved receipt" class="lightbox-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- SHAREABLE "WHAT SOLD!" BOUTIQUE STORY CARD MODAL -->
+  <div class="modal-backdrop no-print" id="storyModalBackdrop" hidden>
+    <div class="modal-card story-modal-card" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-kicker">READY TO POST · VERTICAL STORY FORMAT</div>
+          <h2 id="storyModalTitle"><i data-icon="sparkles" data-icon-class="bf-ic-md"></i> Share Your Flip</h2>
+        </div>
+        <button class="icon-close" id="closeStoryModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body story-modal-body">
+        <div class="story-preview-col">
+          <canvas id="storyCanvas" width="1080" height="1920" class="story-canvas-preview"></canvas>
+        </div>
+        <div class="story-controls-col">
+          <p class="muted-sm" style="margin:0;">Styled automatically with your shop logo, theme colors, and item photo.</p>
+
+          <!-- Recognizable Social Platform Badges -->
+          <div class="social-badge-row" aria-label="Works with Instagram, TikTok, Facebook, and Pinterest">
+            <span class="social-pill social-ig">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+              Instagram
+            </span>
+            <span class="social-pill social-tt">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4v10.2a3.3 3.3 0 1 1-2.5-3.2V8.4a6 6 0 1 0 5 5.9V9.1a6.4 6.4 0 0 0 3.5 1V7.5a3.8 3.8 0 0 1-3.5-3.5h-2.5z" fill="currentColor"/></svg>
+              TikTok
+            </span>
+            <span class="social-pill social-fb">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z" fill="currentColor"/></svg>
+              Facebook
+            </span>
+            <span class="social-pill social-pin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-3.3 17.4c0-.7-.1-1.9.1-2.7l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.8 1.5 1.8 1.8 0 3.2-1.9 3.2-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.6 2.1-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4.1 0-3.3 2.4-6.4 7-6.4 3.7 0 6.5 2.6 6.5 6.1 0 3.6-2.3 6.6-5.5 6.6-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2-1.3 2.7A9 9 0 1 0 12 3z" fill="currentColor"/></svg>
+              Pinterest
+            </span>
+          </div>
+
+          <label class="field">
+            <span>Caption on Card</span>
+            <input type="text" id="storyCustomTagline" class="input" placeholder="Found thrifting &amp; off to a new home!" />
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="storyHideCosts" />
+            <span>Hide what I paid &amp; profit (buyer-friendly)</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="storyShowWatermark" checked />
+            <span>Show small Black Fawn credit at bottom</span>
+          </label>
+          <div class="story-btn-stack">
+            <button class="btn btn-primary" id="storyShareNativeBtn" type="button"><i data-icon="upload"></i> Share to Socials / Text</button>
+            <div class="btn-helper-note">Opens your phone's Share menu (Instagram, TikTok, Facebook, Messages) or downloads on desktop.</div>
+            <button class="btn btn-outline" id="storyDownloadPngBtn" type="button">⬇ Save Image to Device</button>
+            <div class="btn-helper-note">Saves a crisp vertical photo straight to your Downloads / Photos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTHLY / YEARLY "SHOP WRAPPED" SHAREABLE RECAP MODAL -->
+  <div class="modal-backdrop no-print" id="wrappedModalBackdrop" hidden>
+    <div class="modal-card story-modal-card" role="dialog" aria-modal="true" aria-labelledby="wrappedModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-kicker">READY TO POST · VERTICAL RECAP CARD</div>
+          <h2 id="wrappedModalTitle"><i data-icon="sparkles" data-icon-class="bf-ic-md"></i> Share Your Shop Wrapped</h2>
+        </div>
+        <button class="icon-close" id="closeWrappedModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body story-modal-body">
+        <div class="story-preview-col">
+          <canvas id="wrappedCanvas" width="1080" height="1920" class="story-canvas-preview"></canvas>
+        </div>
+        <div class="story-controls-col">
+          <p class="muted-sm" style="margin:0;">Celebrate your biggest flip, sell-through rate, top platform, and earned Seller Persona.</p>
+
+          <div class="social-badge-row" aria-label="Works with Instagram, TikTok, Facebook, and Pinterest">
+            <span class="social-pill social-ig">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>
+              Instagram
+            </span>
+            <span class="social-pill social-tt">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4v10.2a3.3 3.3 0 1 1-2.5-3.2V8.4a6 6 0 1 0 5 5.9V9.1a6.4 6.4 0 0 0 3.5 1V7.5a3.8 3.8 0 0 1-3.5-3.5h-2.5z" fill="currentColor"/></svg>
+              TikTok
+            </span>
+            <span class="social-pill social-fb">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z" fill="currentColor"/></svg>
+              Facebook
+            </span>
+            <span class="social-pill social-pin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-3.3 17.4c0-.7-.1-1.9.1-2.7l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.6 1.3 1.4 0 .9-.6 2.2-.9 3.4-.2 1 .5 1.8 1.5 1.8 1.8 0 3.2-1.9 3.2-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.6 2.1-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4.1 0-3.3 2.4-6.4 7-6.4 3.7 0 6.5 2.6 6.5 6.1 0 3.6-2.3 6.6-5.5 6.6-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2-1.3 2.7A9 9 0 1 0 12 3z" fill="currentColor"/></svg>
+              Pinterest
+            </span>
+          </div>
+
+          <label class="field">
+            <span>What to Recap</span>
+            <select id="wrappedPeriodSelect" class="input">
+              <option value="year">Full Year Recap</option>
+              <option value="month">This Month's Recap</option>
+            </select>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="wrappedHideDollars" />
+            <span>Hide dollar totals (share flips &amp; persona only)</span>
+          </label>
+          <div class="story-btn-stack">
+            <button class="btn btn-primary" id="wrappedShareNativeBtn" type="button"><i data-icon="upload"></i> Share to Socials / Text</button>
+            <div class="btn-helper-note">Opens your phone's Share menu (Instagram, TikTok, Facebook, Messages) or downloads on desktop.</div>
+            <button class="btn btn-outline" id="wrappedDownloadPngBtn" type="button">⬇ Save Image to Device</button>
+            <div class="btn-helper-note">Saves a crisp vertical photo straight to your Downloads / Photos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICE & PROFIT CALCULATOR MODAL ("PRICE IT RIGHT") -->
+  <div class="modal-backdrop no-print" id="priceCalcBackdrop" hidden>
+    <div class="modal-card calc-modal-card" role="dialog" aria-modal="true" aria-labelledby="priceCalcTitle">
+      <div class="modal-head">
+        <div>
+          <div class="sheet-kicker">BEFORE YOU LIST · ZERO GUESSWORK</div>
+          <h2 id="priceCalcTitle"><i data-icon="calculator"></i> Price &amp; Profit Calculator</h2>
+        </div>
+        <button class="icon-close" id="closePriceCalcBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 2 Simple Modes -->
+        <div class="subtab-bar" id="calcModeTabs" role="tablist">
+          <button type="button" class="subtab-btn active" data-calc-mode="test"><i data-icon="dollar"></i> Test a Listing Price</button>
+          <button type="button" class="subtab-btn" data-calc-mode="goal"><i data-icon="trend"></i> Tell Me What to Price It At</button>
+        </div>
+
+        <div class="form-grid-2">
+          <label class="field field-span-2">
+            <span>What Kind of Item Is This? (Smart Platform Match)</span>
+            <select id="calcItemType" class="input">
+              <option value="none">Any / General Item (Compare All)</option>
+              <option value="womens_fashion">Women's Brand Fashion, Shoes &amp; Handbags</option>
+              <option value="y2k_vintage">Vintage Streetwear, Y2K, Band Tees &amp; Denim</option>
+              <option value="vintage_home">True Vintage Home, Pyrex, Jewelry &amp; Decor (20+ yrs)</option>
+              <option value="everyday_kids">Everyday Mall Clothes &amp; Kids / Baby Bundles</option>
+              <option value="electronics_mens">Electronics, Tech, Video Games &amp; Tools</option>
+              <option value="auto_parts">Auto &amp; Car Parts (OEM, Aftermarket, Garage)</option>
+              <option value="books_media">Books, Textbooks, Vinyl &amp; Media</option>
+              <option value="collectibles_live">Trading Cards, Sneakers, Toys &amp; Bulk Lots</option>
+              <option value="bulky_local">Furniture, Large Decor &amp; Heavy Items</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>What You Paid ($)</span>
+            <input type="number" id="calcBuyCost" class="input" step="0.01" min="0" value="8.00" placeholder="8.00" />
+          </label>
+          <label class="field">
+            <span>Cleaning / Repair Cost ($)</span>
+            <input type="number" id="calcPrepCost" class="input" step="0.01" min="0" value="0" placeholder="0.00" />
+          </label>
+          <label class="field">
+            <span>Item Weight (oz)</span>
+            <input type="number" id="calcWeightOz" class="input" step="0.5" min="0" value="12" placeholder="12" />
+          </label>
+          <label class="field">
+            <span>Where You'll Sell It</span>
+            <select id="calcPlatform" class="input">
+              <option value="ebay">eBay (13.6% + $0.40)</option>
+              <option value="poshmark">Poshmark ($2.95 &lt;$15 / 20%)</option>
+              <option value="etsy">Etsy (9.5% + $0.45)</option>
+              <option value="depop">Depop (3.3% + $0.45)</option>
+              <option value="whatnot">Whatnot Live (8% + 2.9% + $0.30)</option>
+              <option value="mercari">Mercari (10% flat)</option>
+              <option value="facebook">Facebook (10%, $0.80 min)</option>
+              <option value="vinted">Vinted (0% seller fee)</option>
+              <option value="local">Local / Cash (0% fee)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="shipping-tier-box">
+          <div>
+            <div class="tier-label">Suggested Shipping Label</div>
+            <div class="tier-name" id="calcShippingLabelText">Medium (Under 1 lb) — Est. $5.75</div>
+          </div>
+          <label class="toggle-line">
+            <input type="checkbox" id="calcBuyerPaysShip" checked />
+            <span>Buyer pays shipping</span>
+          </label>
+        </div>
+
+        <!-- Mode A Input: Test a Listing Price -->
+        <div id="calcTestInputRow" class="calc-highlight-input">
+          <label class="field">
+            <span>Price You're Thinking of Listing It For ($)</span>
+            <input type="number" id="calcListPrice" class="input input-lg" step="0.50" min="0" value="40.00" placeholder="40.00" />
+          </label>
+        </div>
+
+        <!-- Mode B Input: Reverse Profit Goal -->
+        <div id="calcGoalInputRow" class="calc-highlight-input" hidden>
+          <label class="field">
+            <span>How Much Clean Profit Do You Want to Keep After Fees &amp; Taxes? ($)</span>
+            <input type="number" id="calcDesiredProfit" class="input input-lg" step="1" min="1" value="25.00" placeholder="25.00" />
+          </label>
+        </div>
+
+        <!-- Smart Platform Match Recommendation Card -->
+        <div id="calcMatchBanner" class="calc-match-banner" hidden></div>
+
+        <!-- Live Result Hero Box -->
+        <div id="calcResultHero" class="calc-result-hero"></div>
+
+        <!-- Smart Price Ladder (Break-Even / Target / Offer-Ready +20%) -->
+        <div id="calcPriceLadder" class="calc-ladder-grid"></div>
+
+        <!-- Compare All Platforms Side-by-Side -->
+        <details class="more-details-drawer" open>
+          <summary><i data-icon="chart"></i> Compare What You'd Keep on Every Platform</summary>
+          <div id="calcPlatformCompare" class="calc-compare-list"></div>
+        </details>
+
+        <div class="modal-footer">
+          <button class="btn btn-outline" id="closePriceCalcFooterBtn" type="button">Close</button>
+          <button class="btn btn-primary" id="calcSaveToInventoryBtn" type="button">+ Add This Item to Inventory</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sale Celebration Confetti Layer -->
+  <div class="confetti-layer no-print" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="bf-icons.js?v=3.6"></script>
+  <script src="app.js?v=6.3"></script>
+</body>
+</html>
