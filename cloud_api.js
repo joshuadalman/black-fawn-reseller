@@ -576,6 +576,17 @@
     });
   }
 
+  // Show an unmistakable top ribbon ONLY on staging preview URLs (never on LIVE main)
+  if ((window.location.hostname || "").startsWith("staging-")) {
+    document.addEventListener("DOMContentLoaded", () => {
+      const bar = document.createElement("div");
+      bar.textContent = "TEST / STAGING MODE — Safe preview (not live on wife's phone yet)";
+      bar.style.cssText = "background:#b45309;color:#fff;text-align:center;font-size:12px;font-weight:800;padding:5px 10px;letter-spacing:0.02em;position:relative;z-index:200;";
+      document.body.prepend(bar);
+      document.title = "[TEST] " + document.title;
+    });
+  }
+
   window.BF_RESELLER_CLOUD = {
     isCloudMode,
     getMembership: () => MEMBERSHIP,
